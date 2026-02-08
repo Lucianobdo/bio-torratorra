@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  bio-torra:
+    image: bio-torra:v1
+    restart: unless-stopped
+    
+    # --- CORREÇÃO: Etiquetas trazidas para o nível principal ---
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.bio-torra.rule=Host(`bio.torratorraveiculos.com.br`)"
+      - "traefik.http.routers.bio-torra.entrypoints=websecure"
+      - "traefik.http.routers.bio-torra.tls.certresolver=letsencryptresolver"
+      - "traefik.http.services.bio-torra.loadbalancer.server.port=3000"
+      - "traefik.docker.network=torra_interna" # Garante que o Traefik use a rede certa
+      
+    networks:
+      - torra_interna
+    
+    deploy:
+      replicas: 1
+
+networks:
+  torra_interna:
+    external: true
